@@ -81,6 +81,9 @@ msgstr "路徑導覽"
 msgid "Calculating total size…"
 msgstr "正在計算總大小…"
 
+msgid "Cannot write to the receive folder %s. Choose another folder."
+msgstr "無法寫入接收資料夾 %s。請選擇其他資料夾。"
+
 msgid "Cancel"
 msgstr "取消"
 

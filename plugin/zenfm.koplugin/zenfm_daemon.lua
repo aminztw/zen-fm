@@ -3,6 +3,7 @@ local Control = require("zenfm_control")
 local AndroidIntent = require("zenfm_android_intent")
 local Settings = require("zenfm_settings")
 local Util = require("zenfm_util")
+local _ = require("zenfm_i18n").translate
 
 local ok_android, android = pcall(require, "android")
 local ok_lfs, lfs = pcall(require, "libs/libkoreader-lfs")
@@ -295,6 +296,15 @@ function Daemon:peer_receive_root()
     return self:koreader_home_directory() or self:device_root() or self:root()
 end
 
+function Daemon:check_peer_receive_directory(directory)
+    -- Android's companion runs under a different UID from the launcher.
+    if self:is_android() then return true end
+    local command = "umask 077; probe=" .. Util.sh_quote(directory .. "/.zenfm-write-check-")
+        .. '$$; (mkdir "$probe" && rmdir "$probe")'
+    if self.execute(command .. " >/dev/null 2>&1") == 0 then return true end
+    return false, string.format(_("Cannot write to the receive folder %s. Choose another folder."), directory)
+end
+
 function Daemon:zenfm_receive_root()
     local home = self:koreader_home_directory()
     if not home then return nil end
@@ -527,6 +537,8 @@ function Daemon:start()
     if self:is_android() then return self:open_android("start") end
     local running, status = self:status()
     if running then return true, status end
+    local writable, write_err = self:check_peer_receive_directory(peer_receive_root)
+    if not writable then return false, write_err end
     local ready, err = self:ensure_backend()
     if not ready then return false, err end
     local launch = "( trap '' HUP; " .. self:logged_command(self:supervisor_command())

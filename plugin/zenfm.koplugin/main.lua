@@ -839,6 +839,11 @@ function ZenFM:set_peer_receive_directory(directory, touchmenu_instance)
         return false
     end
     local home = canonical_directory_path(self.daemon:koreader_home_directory())
+    local writable, write_err = self.daemon:check_peer_receive_directory(directory)
+    if not writable then
+        notice(write_err, true)
+        return false
+    end
     if not self.daemon.settings:set("peer_receive_directory", directory == home and "" or directory) then
         notice(_("Invalid value."), true)
         return false
