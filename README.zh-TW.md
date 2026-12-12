@@ -25,9 +25,9 @@ ZenFM 是 KOReader 的檔案管理外掛。啟動後，可以用同一個區域�
 | 裝置設定 | 可以收到的更新 |
 | --- | --- |
 | 測試版更新關閉 | 正式版，例如 `v1.2.3` |
-| 測試版更新開啟 | 正式版及標記為 Pre-release 的測試版，例如 `v1.2.3-arming.1` |
+| 測試版更新開啟 | 正式版及標記為 Pre-release 的測試版，例如 `v1.2.3-aminztw.1` |
 
-更新器會挑選版本較新的相容套件，下載後核對 SHA-256。用於 OTA 的 GitHub 標籤、外掛版本與 ZIP 檔名必須對應。例如 `v1.2.3-arming.1` 對應套件版本 `1.2.3-arming.1` 和檔名 `ZenFM-koreader-ereader-1.2.3-arming.1.zip`。GitHub Release 草稿不會出現在 OTA。
+更新器會挑選版本較新的相容套件，下載後核對 SHA-256。用於 OTA 的 GitHub 標籤、外掛版本與 ZIP 檔名必須對應。例如 `v1.2.3-aminztw.1` 對應套件版本 `1.2.3-aminztw.1` 和檔名 `ZenFM-koreader-ereader-1.2.3-aminztw.1.zip`。GitHub Release 草稿不會出現在 OTA。
 
 ## 啟動失敗時
 
