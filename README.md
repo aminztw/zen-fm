@@ -1,5 +1,7 @@
 # ZenFM
 
+[繁體中文（台灣）](README.zh-TW.md)
+
 ![ZenFM banner](docs/zen_fm_banner.png)
 
 [Website](https://zen-labs.org/zen-fm) · [Releases](https://github.com/xZenLabs/zen-fm/releases) · [Installation guide](#first-start) · [Discord](https://discord.zen-labs.org)

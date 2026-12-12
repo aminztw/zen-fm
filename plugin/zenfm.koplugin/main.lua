@@ -1223,6 +1223,9 @@ function ZenFM:settings_menu(include_status)
                     end,
                 },
                 {
+                    text = _("Plugin update source") .. ": " .. Updater.repository,
+                },
+                {
                     text = _("Beta updates"),
                     checked_func = function() return self.daemon.settings.values.beta_updates end,
                     keep_menu_open = true,

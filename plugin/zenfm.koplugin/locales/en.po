@@ -558,6 +558,9 @@ msgstr "Total upload progress"
 msgid "Unlock"
 msgstr "Unlock"
 
+msgid "Plugin update source"
+msgstr "Plugin update source"
+
 msgid "Update"
 msgstr "Update"
 

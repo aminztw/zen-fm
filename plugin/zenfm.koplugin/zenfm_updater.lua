@@ -5,7 +5,8 @@ if not ok_lfs then ok_lfs, lfs = pcall(require, "lfs") end
 
 local Updater = {}
 
-local repository = "xZenLabs/zen-fm"
+local repository = "aminztw/zen-fm"
+Updater.repository = repository
 local releases_url = "https://api.github.com/repos/" .. repository .. "/releases?per_page=20"
 local maximum_metadata_bytes = 1024 * 1024
 local maximum_package_bytes = 200 * 1024 * 1024

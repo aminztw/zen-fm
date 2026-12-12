@@ -666,6 +666,9 @@ msgstr "上傳總進度"
 msgid "Unlock"
 msgstr "解鎖"
 
+msgid "Plugin update source"
+msgstr "外掛更新來源"
+
 msgid "Update"
 msgstr "更新"
 

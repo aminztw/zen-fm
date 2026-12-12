@@ -1051,7 +1051,7 @@ test("release selection requires a GitHub digest and bounded size", function()
             tag_name = "v1.2.3",
             assets = {{
                 name = "ZenFM-koreader-linux-1.2.3.zip",
-                browser_download_url = "https://github.com/xZenLabs/zen-fm/releases/download/v1.2.3/ZenFM-koreader-linux-1.2.3.zip",
+                browser_download_url = "https://github.com/aminztw/zen-fm/releases/download/v1.2.3/ZenFM-koreader-linux-1.2.3.zip",
                 digest = digest,
                 size = size,
             }},
@@ -1078,7 +1078,7 @@ test("beta release selection remains stable-first for matching versions", functi
             prerelease = prerelease,
             assets = {{
                 name = "ZenFM-koreader-linux-" .. version .. ".zip",
-                browser_download_url = "https://github.com/xZenLabs/zen-fm/releases/download/v"
+                browser_download_url = "https://github.com/aminztw/zen-fm/releases/download/v"
                     .. version .. "/ZenFM-koreader-linux-" .. version .. ".zip",
                 digest = "sha256:" .. string.rep("a", 64),
                 size = 42,
