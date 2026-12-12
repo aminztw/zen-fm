@@ -1,0 +1,41 @@
+name: Clean Actions storage
+
+on:
+  workflow_dispatch:
+    inputs:
+      delete_run_logs:
+        description: Delete GitHub Actions run logs and records
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  actions: write
+
+jobs:
+  cleanup:
+    name: Delete Actions artifacts and caches
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete artifacts and caches
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          DELETE_RUN_LOGS: ${{ inputs.delete_run_logs }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api --paginate "repos/$REPOSITORY/actions/artifacts?per_page=100" --jq '.artifacts[].id' |
+            while read -r id; do
+              [ -n "$id" ] && gh api --method DELETE "repos/$REPOSITORY/actions/artifacts/$id"
+            done
+          gh api --paginate "repos/$REPOSITORY/actions/caches?per_page=100" --jq '.actions_caches[].id' |
+            while read -r id; do
+              [ -n "$id" ] && gh api --method DELETE "repos/$REPOSITORY/actions/caches/$id"
+            done
+          if [ "$DELETE_RUN_LOGS" = "true" ]; then
+            gh api --paginate "repos/$REPOSITORY/actions/runs?per_page=100" --jq '.workflow_runs[].id' |
+              while read -r id; do
+                [ -n "$id" ] && gh api --method DELETE "repos/$REPOSITORY/actions/runs/$id"
+              done
+          fi
