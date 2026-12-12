@@ -99,13 +99,16 @@ wait "$initializer" 2>/dev/null || true
 rm -f "$TMP/server.pid.lock/owner"
 rmdir "$TMP/server.pid.lock"
 
-# Truly simultaneous starters must launch exactly one backend.
+# Truly simultaneous starters must launch exactly one backend. Use the test
+# usleep so waiting for the lock record does not fall back to a full second.
 : > "$TMP/backend-race.log"
-ZENFM_BACKEND_SLEEP=0.25 ZENFM_BACKEND_LOG="$TMP/backend-race.log" \
+ZENFM_BACKEND_SLEEP=1 ZENFM_BACKEND_LOG="$TMP/backend-race.log" \
+    ZENFM_USLEEP_LOG="$TMP/usleep.log" PATH="$TMP:$PATH" \
     "$ROOT/plugin/zenfm.koplugin/supervisor.sh" \
     --pid-file "$TMP/race.pid" --socket-file "$TMP/race.sock" --port 8443 -- "$TMP/backend" &
 race_one=$!
-ZENFM_BACKEND_SLEEP=0.25 ZENFM_BACKEND_LOG="$TMP/backend-race.log" \
+ZENFM_BACKEND_SLEEP=1 ZENFM_BACKEND_LOG="$TMP/backend-race.log" \
+    ZENFM_USLEEP_LOG="$TMP/usleep.log" PATH="$TMP:$PATH" \
     "$ROOT/plugin/zenfm.koplugin/supervisor.sh" \
     --pid-file "$TMP/race.pid" --socket-file "$TMP/race.sock" --port 8443 -- "$TMP/backend" &
 race_two=$!
