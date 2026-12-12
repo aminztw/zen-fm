@@ -104,18 +104,19 @@ rmdir "$TMP/server.pid.lock"
 : > "$TMP/backend-race.log"
 ZENFM_BACKEND_SLEEP=1 ZENFM_BACKEND_LOG="$TMP/backend-race.log" \
     ZENFM_USLEEP_LOG="$TMP/usleep.log" PATH="$TMP:$PATH" \
-    "$ROOT/plugin/zenfm.koplugin/supervisor.sh" \
-    --pid-file "$TMP/race.pid" --socket-file "$TMP/race.sock" --port 8443 -- "$TMP/backend" &
+    sh -x "$ROOT/plugin/zenfm.koplugin/supervisor.sh" \
+    --pid-file "$TMP/race.pid" --socket-file "$TMP/race.sock" --port 8443 -- "$TMP/backend" > "$TMP/race-one.trace" 2>&1 &
 race_one=$!
 ZENFM_BACKEND_SLEEP=1 ZENFM_BACKEND_LOG="$TMP/backend-race.log" \
     ZENFM_USLEEP_LOG="$TMP/usleep.log" PATH="$TMP:$PATH" \
-    "$ROOT/plugin/zenfm.koplugin/supervisor.sh" \
-    --pid-file "$TMP/race.pid" --socket-file "$TMP/race.sock" --port 8443 -- "$TMP/backend" &
+    sh -x "$ROOT/plugin/zenfm.koplugin/supervisor.sh" \
+    --pid-file "$TMP/race.pid" --socket-file "$TMP/race.sock" --port 8443 -- "$TMP/backend" > "$TMP/race-two.trace" 2>&1 &
 race_two=$!
 if wait "$race_one"; then race_one_status=0; else race_one_status=$?; fi
 if wait "$race_two"; then race_two_status=0; else race_two_status=$?; fi
 case "$race_one_status:$race_two_status" in 0:1|1:0) ;; *)
     echo "simultaneous supervisors returned unexpected statuses $race_one_status/$race_two_status" >&2
+    cat "$TMP/race-one.trace" "$TMP/race-two.trace" >&2
     exit 1
 esac
 [ "$(wc -l < "$TMP/backend-race.log" | tr -d ' ')" -eq 1 ]
