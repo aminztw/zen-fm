@@ -13,6 +13,8 @@ on:
 
 permissions:
   contents: write
+  attestations: write
+  id-token: write
 
 concurrency:
   group: kindle-release
@@ -90,11 +92,11 @@ jobs:
         run: |
           set -euo pipefail
           archive="dist/ZenFM-koreader-ereader-$VERSION.zip"
-          sha256sum "$archive" > "$archive.sha256"
+          (cd dist && sha256sum "${archive##*/}") > "$archive.sha256"
           flags=()
           if [ "$PRERELEASE" = true ]; then flags+=(--prerelease); fi
           gh release create "$TAG" "$archive" "$archive.sha256" "${flags[@]}" \
             --repo "$GITHUB_REPOSITORY" \
-            --target "$GITHUB_SHA" \
+            --verify-tag \
             --title "ZenFM Kindle $TAG" \
             --notes-file "$RUNNER_TEMP/release-notes.md"
