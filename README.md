@@ -1,6 +1,6 @@
 # ZenFM
 
-[繁體中文（台灣）](README.zh-TW.md)
+[繁體中文（台灣）](README.zh-TW.md) · [aminztw Kindle releases](https://github.com/aminztw/zen-fm/releases)
 
 ![ZenFM banner](docs/zen_fm_banner.png)
 
