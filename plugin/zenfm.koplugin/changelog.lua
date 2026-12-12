@@ -3,6 +3,9 @@
 -- entry for their stable base version unless an exact beta entry is provided.
 
 return {
+    ["1.2.3-aminztw.2"] = {
+        "OTA validation release for the aminztw Kindle build. No functional changes from aminztw.1.",
+    },
     ["1.0.1"] = {
         "Add show and hide controls to password fields",
         "Hide misleading folder sizes and keep folders alphabetical when sorting by size",
