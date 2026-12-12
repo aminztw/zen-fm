@@ -1,0 +1,102 @@
+name: Kindle release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing version tag to build and publish
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  attestations: write
+  id-token: write
+
+concurrency:
+  group: kindle-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build and publish Kindle bundle
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+          fetch-depth: 0
+
+      - name: Validate tag and version
+        id: version
+        shell: bash
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+          REF: ${{ github.ref }}
+        run: |
+          set -euo pipefail
+          tag="${INPUT_TAG:-${REF#refs/tags/}}"
+          [[ "$tag" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-aminztw\.[1-9][0-9]*|-(beta|rc)[1-9][0-9]*)?$ ]]
+          version="${tag#v}"
+          test "$(sed -n '1p' VERSION)" = "$version"
+          test "$(git rev-parse HEAD)" = "$(git rev-parse "$tag^{commit}")"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [[ "$version" == *-* ]]; then
+            echo "prerelease=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "prerelease=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-go@v6.5.0
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - uses: actions/setup-node@v6.4.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Build Kindle bundle
+        run: |
+          set -euo pipefail
+          sh scripts/verify-legacy-toolchain.sh
+          sh build.sh --dev
+          archive="dist/ZenFM-koreader-ereader-${{ steps.version.outputs.version }}.zip"
+          test -s "$archive"
+          unzip -t "$archive"
+          unzip -Z1 "$archive" | grep -qx 'zenfm.koplugin/backend/zenfm-hf'
+          unzip -Z1 "$archive" | grep -qx 'zenfm.koplugin/backend/zenfm-sf'
+          unzip -Z1 "$archive" | grep -qx 'zenfm.koplugin/zenfm_updater.lua'
+          unzip -Z1 "$archive" | grep -qx 'zenfm.koplugin/locales/zh_TW.po'
+
+      - name: Create release notes
+        run: python3 .github/scripts/build_release_notes.py '${{ steps.version.outputs.version }}' > "$RUNNER_TEMP/release-notes.md"
+
+      - name: Attest Kindle bundle
+        uses: actions/attest-build-provenance@v4.2.2
+        with:
+          subject-path: dist/ZenFM-koreader-ereader-${{ steps.version.outputs.version }}.zip
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+          VERSION: ${{ steps.version.outputs.version }}
+          PRERELEASE: ${{ steps.version.outputs.prerelease }}
+        run: |
+          set -euo pipefail
+          archive="dist/ZenFM-koreader-ereader-$VERSION.zip"
+          (cd dist && sha256sum "${archive##*/}") > "$archive.sha256"
+          flags=()
+          if [ "$PRERELEASE" = true ]; then flags+=(--prerelease); fi
+          gh release create "$TAG" "$archive" "$archive.sha256" "${flags[@]}" \
+            --repo "$GITHUB_REPOSITORY" \
+            --verify-tag \
+            --title "ZenFM Kindle $TAG" \
+            --notes-file "$RUNNER_TEMP/release-notes.md"

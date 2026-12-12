@@ -99,20 +99,24 @@ wait "$initializer" 2>/dev/null || true
 rm -f "$TMP/server.pid.lock/owner"
 rmdir "$TMP/server.pid.lock"
 
-# Truly simultaneous starters must launch exactly one backend.
+# Truly simultaneous starters must launch exactly one backend. Use the test
+# usleep so waiting for the lock record does not fall back to a full second.
 : > "$TMP/backend-race.log"
-ZENFM_BACKEND_SLEEP=0.25 ZENFM_BACKEND_LOG="$TMP/backend-race.log" \
-    "$ROOT/plugin/zenfm.koplugin/supervisor.sh" \
-    --pid-file "$TMP/race.pid" --socket-file "$TMP/race.sock" --port 8443 -- "$TMP/backend" &
+ZENFM_BACKEND_SLEEP=1 ZENFM_BACKEND_LOG="$TMP/backend-race.log" \
+    ZENFM_USLEEP_LOG="$TMP/usleep.log" PATH="$TMP:$PATH" \
+    sh -x "$ROOT/plugin/zenfm.koplugin/supervisor.sh" \
+    --pid-file "$TMP/race.pid" --socket-file "$TMP/race.sock" --port 8443 -- "$TMP/backend" > "$TMP/race-one.trace" 2>&1 &
 race_one=$!
-ZENFM_BACKEND_SLEEP=0.25 ZENFM_BACKEND_LOG="$TMP/backend-race.log" \
-    "$ROOT/plugin/zenfm.koplugin/supervisor.sh" \
-    --pid-file "$TMP/race.pid" --socket-file "$TMP/race.sock" --port 8443 -- "$TMP/backend" &
+ZENFM_BACKEND_SLEEP=1 ZENFM_BACKEND_LOG="$TMP/backend-race.log" \
+    ZENFM_USLEEP_LOG="$TMP/usleep.log" PATH="$TMP:$PATH" \
+    sh -x "$ROOT/plugin/zenfm.koplugin/supervisor.sh" \
+    --pid-file "$TMP/race.pid" --socket-file "$TMP/race.sock" --port 8443 -- "$TMP/backend" > "$TMP/race-two.trace" 2>&1 &
 race_two=$!
 if wait "$race_one"; then race_one_status=0; else race_one_status=$?; fi
 if wait "$race_two"; then race_two_status=0; else race_two_status=$?; fi
 case "$race_one_status:$race_two_status" in 0:1|1:0) ;; *)
     echo "simultaneous supervisors returned unexpected statuses $race_one_status/$race_two_status" >&2
+    cat "$TMP/race-one.trace" "$TMP/race-two.trace" >&2
     exit 1
 esac
 [ "$(wc -l < "$TMP/backend-race.log" | tr -d ' ')" -eq 1 ]
