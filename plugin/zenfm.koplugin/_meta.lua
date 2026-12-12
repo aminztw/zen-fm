@@ -2,5 +2,5 @@ return {
     name = "zenfm",
     fullname = "ZenFM",
     description = "Start and manage the ZenFM file server.",
-    version = "1.2.2",
+    version = "1.2.3-arming.1",
 }
